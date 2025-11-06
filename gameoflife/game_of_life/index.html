@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ekosistem Simülasyonu (Game of Life benzeri)</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div id="app">
+      <div id="topInfoBar" class="top-info"></div>
+      <canvas id="world" width="1024" height="640"></canvas>
+      <aside id="sidebar">
+        <h1>Ekosistem Simülasyonu</h1>
+        <section class="setup">
+          <h2>Başlangıç Yerleşimi</h2>
+          <div class="controls">
+            <button id="modeManual">Manuel Yerleşim</button>
+            <button id="finishManual">Manuel Yerleşim Bitti</button>
+            <button id="modeRandom">Rastgele Yerleştir</button>
+            <button id="clearMap">Temizle</button>
+            <button id="zoomIn">Yakınlaş (+)</button>
+            <button id="zoomOut">Uzaklaş (-)</button>
+          </div>
+          <div id="manualPanel" class="panel">
+            <p>Canvas'a tıklayarak seçilen türü yerleştirin.</p>
+            <div class="controls">
+              <label class="control">Tür
+                <select id="placeType">
+                  <option value="water">Su</option>
+                  <option value="plant1">Bitki-1</option>
+                  <option value="plant2">Bitki-2</option>
+                  <option value="herb1">Otçul-1</option>
+                  <option value="herb2">Otçul-2</option>
+                  <option value="predator">Avcı</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <div id="randomPanel" class="panel" style="display:none">
+            <p>Tür başına yerleşim sayısını girin ve Rastgele Yerleştir'e basın.</p>
+            <div class="grid grid-2">
+              <label class="control">Su <input type="number" id="countWater" min="0" value="60" /></label>
+              <label class="control">Bitki-1 <input type="number" id="countPlant1" min="0" value="300" /></label>
+              <label class="control">Bitki-2 <input type="number" id="countPlant2" min="0" value="300" /></label>
+              <label class="control">Otçul-1 <input type="number" id="countHerb1" min="0" value="40" /></label>
+              <label class="control">Otçul-2 <input type="number" id="countHerb2" min="0" value="40" /></label>
+              <label class="control">Avcı <input type="number" id="countPredator" min="0" value="18" /></label>
+            </div>
+          </div>
+          <h2>Parametreler <button id="paramToggle" class="small">Gizle/Göster</button></h2>
+          <div id="paramPanel" class="grid grid-2">
+            <label class="control">Otçul Başlangıç Açlık <input type="number" id="initHerbHunger" min="0" max="100" value="100" /></label>
+            <label class="control">Otçul Başlangıç Susuzluk <input type="number" id="initHerbThirst" min="0" max="100" value="100" /></label>
+            <label class="control">Otçul Başlangıç Güvenlik <input type="number" id="initHerbSafety" min="0" max="100" value="100" /></label>
+            <label class="control">Avcı Başlangıç Açlık <input type="number" id="initPredHunger" min="0" max="100" value="100" /></label>
+            <label class="control">Avcı Başlangıç Susuzluk <input type="number" id="initPredThirst" min="0" max="100" value="100" /></label>
+            <label class="control">Otçul Açlık Adım Azalışı <input type="number" id="herbHungerStep" min="0" value="5" /></label>
+            <label class="control">Otçul Susuzluk Adım Azalışı <input type="number" id="herbThirstStep" min="0" value="5" /></label>
+            <label class="control">Otçul Güvenlik Yarıçapı <input type="number" id="herbSafetyRadius" min="0" value="5" /></label>
+            <label class="control">Güvenlik Azalışı (yakında avcı) <input type="number" id="herbSafetyStep" min="0" value="5" /></label>
+            <label class="control">Avcı Açlık Adım Azalışı <input type="number" id="predHungerStep" min="0" value="5" /></label>
+            <label class="control">Avcı Susuzluk Adım Azalışı <input type="number" id="predThirstStep" min="0" value="5" /></label>
+            <label class="control">Avcı Yem Kazanımı <input type="number" id="predEatGain" min="0" value="10" /></label>
+            <label class="control">Otçul Hızı <input type="number" id="herbSpeed" min="1" value="1" /></label>
+            <label class="control">Avcı Hızı <input type="number" id="predSpeed" min="1" value="2" /></label>
+            <label class="control">Bitki Seviye Süresi (küçük->orta->büyük) <input type="number" id="plantStageTime" min="1" value="10" /></label>
+            <label class="control">Büyük Bitki Bekleme (yayılma) <input type="number" id="plantLargeSpreadWait" min="1" value="20" /></label>
+            <label class="control">Bitki Yeme Kazancı (küçük) <input type="number" id="plantEatSmall" min="0" value="10" /></label>
+            <label class="control">Bitki Yeme Kazancı (orta) <input type="number" id="plantEatMedium" min="0" value="20" /></label>
+            <label class="control">Bitki Yeme Kazancı (büyük) <input type="number" id="plantEatLarge" min="0" value="30" /></label>
+            <label class="control">Otçul Su Komşu Kazancı <input type="number" id="herbDrinkAdj" min="0" value="10" /></label>
+            <label class="control">Avcı Su Komşu Kazancı <input type="number" id="predDrinkAdj" min="0" value="10" /></label>
+            <label class="control">Otçul Ömür (tick) <input type="number" id="herbLife" min="1" value="500" /></label>
+          </div>
+          <div class="controls">
+            <button id="startSim">Simülasyonu Başlat</button>
+          </div>
+        </section>
+        <div class="controls">
+          <button id="toggleRun">Başlat</button>
+          <button id="stepOnce">Tek Adım</button>
+          <button id="reset">Sıfırla</button>
+          <label class="control">
+            Hız
+            <input type="range" id="speed" min="0" max="100" value="50" />
+          </label>
+        </div>
+        <section class="legend">
+          <h2>Türler ve Renkler</h2>
+          <ul id="legendList"></ul>
+        </section>
+        <section>
+          <h2>Canlı Sayıları</h2>
+          <table id="counts">
+            <thead>
+              <tr>
+                <th>Tür</th>
+                <th>Sayım</th>
+              </tr>
+            </thead>
+            <tbody id="countsBody"></tbody>
+          </table>
+          <div class="sparkline-wrap">
+            <canvas id="sparkline" width="260" height="80"></canvas>
+          </div>
+        </section>
+        <section>
+          <h2>Klavye/Fare</h2>
+          <ul class="help">
+            <li>Pan: Mouse ile sürükle veya Ok tuşları</li>
+            <li>Zoom: Ctrl + Mouse tekeri (opsiyonel)</li>
+            <li>Tek Adım: Simülasyon dururken "Tek Adım"</li>
+          </ul>
+        </section>
+      </aside>
+    </div>
+    <footer class="statusbar">
+      <span id="status">Durdu</span>
+      <span id="cameraInfo"></span>
+    </footer>
+
+    <script type="module" src="./js/main.js"></script>
+  </body>
+</html>
